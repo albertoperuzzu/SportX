@@ -19,6 +19,7 @@ import {
   updateMember,
 } from "../actions";
 import { SubBadge } from "@/components/SubBadge";
+import { CsenBadge, WhatsappToggle } from "@/components/Flags";
 import { loadSubscriptionStatuses } from "@/lib/subscription-status";
 import { CARNET_ENTRIES, SUBSCRIPTION_TYPES } from "@/lib/subscriptions";
 import { PRICE_FIELDS } from "../../corsi/CourseFields";
@@ -65,6 +66,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
         title={`${member.firstName} ${member.lastName}`}
         subtitle={
           <span className="inline-flex flex-wrap items-center gap-2">
+            {member.csenMember ? <CsenBadge /> : <Badge color="slate">Non tesserato CSEN</Badge>}
             Certificato: <CertBadge {...cert} />
             {member.incomplete && <Badge color="amber">Anagrafica da completare</Badge>}
             {member.createdBy && (
@@ -142,13 +144,14 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
           {member.enrollments.length > 0 && (
             <ul className="mb-4 divide-y divide-slate-100">
               {member.enrollments.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                  <span>
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <span className="mr-auto">
                     <Link href={`/admin/corsi/${e.courseId}`} className="link">
                       {e.course.name}
                     </Link>{" "}
                     <span className="text-xs text-slate-500">dal {formatDate(e.enrolledAt)}</span>
                   </span>
+                  <WhatsappToggle enrollmentId={e.id} on={e.whatsappGroup} />
                   <form action={setEnrollmentStatus} className="flex gap-1">
                     <input type="hidden" name="id" value={e.id} />
                     <select name="status" defaultValue={e.status} className="input py-1">

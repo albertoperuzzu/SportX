@@ -87,6 +87,8 @@ model Member {
   referent       String?
   /// Modulo di tesseramento firmato
   membershipForm Boolean       @default(false)
+  /// Tesserato CSEN (ente di promozione sportiva)
+  csenMember     Boolean       @default(false)
   notes          String?
   incomplete     Boolean       @default(false)
   createdById    String?
@@ -166,13 +168,15 @@ model Lesson {
 }
 
 model Enrollment {
-  id         String           @id @default(cuid())
-  memberId   String
-  member     Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  courseId   String
-  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  enrolledAt DateTime         @default(now()) @db.Date
-  status     EnrollmentStatus @default(ATTIVA)
+  id            String           @id @default(cuid())
+  memberId      String
+  member        Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrolledAt    DateTime         @default(now()) @db.Date
+  status        EnrollmentStatus @default(ATTIVA)
+  /// Numero aggiunto al gruppo WhatsApp del corso
+  whatsappGroup Boolean          @default(false)
 
   subscriptions Subscription[]
 

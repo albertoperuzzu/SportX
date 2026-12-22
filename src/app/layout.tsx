@@ -8,6 +8,8 @@ const russo = Russo_One({ variable: "--font-russo", subsets: ["latin"], weight: 
 export const metadata: Metadata = {
   title: "SportX Gestionale",
   description: "Gestionale corsi, iscritti e presenze di ASD SportX",
+  applicationName: "SportX",
+  appleWebApp: { capable: true, title: "SportX", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

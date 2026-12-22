@@ -45,6 +45,7 @@ function parseMember(form: FormData) {
       contactStatus: z.enum(["DA_CONTATTARE", "CONTATTATO", "PROVA", "ISCRITTO"]).catch("ISCRITTO").parse(str(form, "contactStatus")),
       referent: optStr(form, "referent"),
       membershipForm: bool(form, "membershipForm"),
+      csenMember: bool(form, "csenMember"),
     },
   } as const;
 }

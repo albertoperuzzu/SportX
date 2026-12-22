@@ -23,6 +23,7 @@ import {
 } from "../actions";
 import { CourseFields, PRICE_FIELDS } from "../CourseFields";
 import { SubBadge } from "@/components/SubBadge";
+import { CsenBadge, WhatsappToggle } from "@/components/Flags";
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,6 +39,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
     },
   });
   if (!course) notFound();
+  const activeEnrollments = course.enrollments.filter((e) => e.status === "ATTIVA");
+  const waCount = activeEnrollments.filter((e) => e.whatsappGroup).length;
+  const csenCount = activeEnrollments.filter((e) => e.member.csenMember).length;
 
   const [subStatuses, instructors, members, upcoming, past, attendanceCount, paymentCount] = await Promise.all([
     loadSubscriptionStatuses(course.enrollments, today()),
@@ -157,7 +161,20 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         </section>
 
         <section className="card lg:col-span-2">
-          <h2 className="mb-3 font-bold">Iscritti ({course.enrollments.filter((e) => e.status === "ATTIVA").length} attivi)</h2>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-bold">Iscritti ({activeEnrollments.length} attivi)</h2>
+            {activeEnrollments.length > 0 && (
+              <span className="text-sm text-slate-600">
+                Gruppo WhatsApp:{" "}
+                <strong className={waCount === activeEnrollments.length ? "text-[#128C7E]" : "text-amber-700"}>
+                  {waCount}/{activeEnrollments.length}
+                </strong>
+                {waCount < activeEnrollments.length && " · mancano " + (activeEnrollments.length - waCount)}
+                {" · "}
+                <span className="font-semibold text-orange-700">{csenCount} CSEN</span>
+              </span>
+            )}
+          </div>
           {course.enrollments.length === 0 ? (
             <EmptyState>Nessun iscritto al corso.</EmptyState>
           ) : (
@@ -166,6 +183,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                 <thead>
                   <tr>
                     <th>Nome</th>
+                    <th>WhatsApp</th>
                     <th>Certificato</th>
                     <th>Abbonamento</th>
                     <th>Iscritto dal</th>
@@ -177,16 +195,25 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                   {course.enrollments.map((e) => {
                     const cert = certificateStatus(e.member.certificates);
                     return (
-                      <tr key={e.id}>
+                      <tr key={e.id} className={e.member.csenMember ? "bg-orange-50 shadow-[inset_4px_0_0_var(--color-brand-orange)]" : ""}>
                         <td>
                           <Link href={`/admin/iscritti/${e.member.id}`} className="link">
                             {e.member.lastName} {e.member.firstName}
                           </Link>
+                          {e.member.csenMember && (
+                            <span className="ml-2">
+                              <CsenBadge />
+                            </span>
+                          )}
+                          {e.member.phone && <div className="text-xs text-slate-500">{e.member.phone}</div>}
                           {e.member.incomplete && (
                             <span className="ml-2">
                               <Badge color="amber">Da completare</Badge>
                             </span>
                           )}
+                        </td>
+                        <td>
+                          <WhatsappToggle enrollmentId={e.id} on={e.whatsappGroup} />
                         </td>
                         <td>
                           <CertBadge {...cert} />

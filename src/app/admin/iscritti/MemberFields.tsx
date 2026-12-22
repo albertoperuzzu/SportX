@@ -56,6 +56,10 @@ export function MemberFields({ member }: { member?: Member }) {
         <input type="checkbox" name="membershipForm" defaultChecked={member?.membershipForm} className="h-4 w-4" />
         Modulo di tesseramento firmato
       </label>
+      <label className="flex items-center gap-2 self-end rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">
+        <input type="checkbox" name="csenMember" defaultChecked={member?.csenMember} className="h-4 w-4 accent-brand-orange" />
+        Tesserato CSEN
+      </label>
       <Field label="Note" className="sm:col-span-2 lg:col-span-3">
         <textarea
           name="notes"

@@ -156,6 +156,18 @@ export async function setEnrollmentStatus(form: FormData) {
   revalidatePath(`/admin/iscritti/${e.memberId}`);
 }
 
+/** Segna/toglie il numero dal gruppo WhatsApp del corso. */
+export async function toggleWhatsapp(form: FormData) {
+  await requireAdmin();
+  const e = await prisma.enrollment.update({
+    where: { id: str(form, "id") },
+    data: { whatsappGroup: str(form, "value") === "true" },
+  });
+  revalidatePath(`/admin/corsi/${e.courseId}`);
+  revalidatePath(`/admin/iscritti/${e.memberId}`);
+  revalidatePath("/admin/iscritti");
+}
+
 export async function deleteEnrollment(form: FormData) {
   await requireAdmin();
   const e = await prisma.enrollment.delete({ where: { id: str(form, "id") } });

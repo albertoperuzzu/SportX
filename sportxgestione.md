@@ -107,6 +107,9 @@ Il logo "X" Ã¨ ricreato in SVG in `src/components/Logo.tsx`.
 - [x] "Vedi come" istruttore per gli admin
 - [x] Eliminazione corso (con conferma che elenca cosa viene cancellato; i pagamenti restano senza corso)
 - [x] Script di import del foglio Google "ISCRIZIONE AI CORSI" (`scripts/import-foglio.ts`), provato in locale: 44 righe â†’ 42 persone
+- [x] Tesserato CSEN (`Member.csenMember`, evidenziato in arancio) e gruppo WhatsApp per corso (`Enrollment.whatsappGroup`, toggle in scheda iscritto e pagina corso) (2026-12-22)
+- [x] Lista iscritti leggibile da telefono (schede), pillole per stato, filtri CSEN / non nel gruppo WhatsApp (2026-12-22)
+- [x] Icona app (Aggiungi a Home iPhone) e favicon = la X del logo (`src/app/apple-icon.tsx`, `src/app/icon.tsx`, `src/lib/logo-svg.ts`) (2026-12-22)
 - [ ] **Import in produzione** del foglio (lo lancia Alberto con la stringa Neon, vedi sotto)
 - [ ] Primo accesso admin in produzione e creazione degli istruttori
 - [ ] Dopo l'import: assegnare istruttori e orari ai corsi creati (Tai Chi, Ginnastica Posturale, Mental Squat, Yoga), inserire scadenze certificati
