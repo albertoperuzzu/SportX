@@ -26,7 +26,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Pagamenti" subtitle="I pagamenti si registrano dalla scheda dell'iscritto." />
 
-      <form className="card mb-4 flex flex-wrap items-end gap-3 p-4">
+      <form className="card mb-4 grid grid-cols-2 items-end gap-3 p-4 sm:flex sm:flex-wrap">
         <label>
           <span className="label">Dal</span>
           <input type="date" name="da" defaultValue={da} className="input" />
@@ -57,8 +57,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         </label>
-        <button className="btn-primary">Filtra</button>
-        <div className="ml-auto text-right">
+        <button className="btn-primary col-span-2 sm:col-span-1">Filtra</button>
+        <div className="col-span-2 text-right sm:ml-auto">
           <div className="label">Totale periodo</div>
           <div className="font-display text-2xl text-brand-green">{formatEuro(total)}</div>
         </div>
@@ -68,7 +68,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <EmptyState>Nessun pagamento nel periodo selezionato.</EmptyState>
       ) : (
         <div className="card overflow-x-auto p-0">
-          <table className="data-table">
+          <table className="data-table stack">
             <thead>
               <tr>
                 <th>Data</th>
@@ -82,16 +82,16 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td>{formatDate(p.date)}</td>
-                  <td>
+                  <td data-label="Data">{formatDate(p.date)}</td>
+                  <td data-label="Iscritto">
                     <Link href={`/admin/iscritti/${p.memberId}`} className="link">
                       {p.member.lastName} {p.member.firstName}
                     </Link>
                   </td>
-                  <td className="font-semibold">{formatEuro(p.amount)}</td>
-                  <td>{PAYMENT_REASONS[p.reason]}</td>
-                  <td className="text-slate-600">{[p.course?.name, p.period].filter(Boolean).join(" · ") || "—"}</td>
-                  <td>{PAYMENT_METHODS[p.method]}</td>
+                  <td data-label="Importo" className="font-semibold">{formatEuro(p.amount)}</td>
+                  <td data-label="Causale">{PAYMENT_REASONS[p.reason]}</td>
+                  <td data-label="Corso / periodo" className="text-slate-600">{[p.course?.name, p.period].filter(Boolean).join(" · ") || "—"}</td>
+                  <td data-label="Metodo">{PAYMENT_METHODS[p.method]}</td>
                 </tr>
               ))}
             </tbody>

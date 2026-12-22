@@ -3,7 +3,7 @@ import { Field } from "@/components/ui";
 import { toDayString } from "@/lib/dates";
 import { CONTACT_STATUS } from "@/lib/format";
 
-export function MemberFields({ member }: { member?: Member }) {
+export function MemberFields({ member, defaultStatus = "ISCRITTO" }: { member?: Member; defaultStatus?: Member["contactStatus"] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Field label="Nome *">
@@ -41,7 +41,7 @@ export function MemberFields({ member }: { member?: Member }) {
         <input name="zip" defaultValue={member?.zip ?? ""} className="input" />
       </Field>
       <Field label="Stato">
-        <select name="contactStatus" defaultValue={member?.contactStatus ?? "ISCRITTO"} className="input">
+        <select name="contactStatus" defaultValue={member?.contactStatus ?? defaultStatus} className="input">
           {Object.entries(CONTACT_STATUS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}

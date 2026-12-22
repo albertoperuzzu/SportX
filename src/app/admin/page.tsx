@@ -17,7 +17,7 @@ export default async function AdminDashboard() {
       include: { member: true, course: true },
       orderBy: [{ member: { lastName: "asc" } }, { member: { firstName: "asc" } }],
     }),
-    prisma.member.groupBy({ by: ["contactStatus"], _count: true }),
+    prisma.member.groupBy({ by: ["contactStatus"], where: { enrollments: { none: { status: "ATTIVA" } } }, _count: true }),
     prisma.member.findMany({
       where: { enrollments: { some: { status: "ATTIVA" } } },
       include: { certificates: { select: { expiryDate: true } } },
@@ -68,12 +68,17 @@ export default async function AdminDashboard() {
       </div>
 
       <section className="card mb-6">
-        <h2 className="mb-3 font-bold">Percorso contatti</h2>
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 className="font-bold">Leads · contatti non ancora iscritti a un corso</h2>
+          <Link href="/admin/leads" className="link text-sm">
+            Vedi tutti →
+          </Link>
+        </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(Object.keys(CONTACT_STATUS) as (keyof typeof CONTACT_STATUS)[]).map((s, i) => (
             <Link
               key={s}
-              href={`/admin/iscritti?stato=${s}`}
+              href={`/admin/leads?stato=${s}`}
               className="rounded-lg border border-slate-200 p-3 text-center transition hover:border-brand-purple hover:shadow-sm"
             >
               <div className="text-xs font-semibold text-slate-500 uppercase">

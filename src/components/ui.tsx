@@ -4,10 +4,10 @@ import { formatDate } from "@/lib/dates";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
       <div>
-        <h1 className="font-display text-2xl text-brand-green sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="font-display text-2xl leading-tight text-brand-green sm:text-3xl">{title}</h1>
+        {subtitle && <div className="mt-1 text-sm text-slate-500">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -61,8 +61,8 @@ export function StatCard({ label, value, href, tone = "green" }: { label: string
   };
   const content = (
     <div className={`card border-l-4 ${tones[tone]} ${href ? "transition hover:shadow-md" : ""}`}>
-      <div className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</div>
-      <div className="mt-1 font-display text-3xl text-slate-800">{value}</div>
+      <div className="text-[11px] leading-tight font-semibold tracking-wide text-slate-500 uppercase sm:text-xs">{label}</div>
+      <div className="mt-1 font-display text-2xl text-slate-800 sm:text-3xl">{value}</div>
     </div>
   );
   return href ? <Link href={href}>{content}</Link> : content;

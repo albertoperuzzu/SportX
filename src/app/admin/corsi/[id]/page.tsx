@@ -179,7 +179,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             <EmptyState>Nessun iscritto al corso.</EmptyState>
           ) : (
             <div className="overflow-x-auto">
-              <table className="data-table">
+              <table className="data-table stack">
                 <thead>
                   <tr>
                     <th>Nome</th>
@@ -196,7 +196,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                     const cert = certificateStatus(e.member.certificates);
                     return (
                       <tr key={e.id} className={e.member.csenMember ? "bg-orange-50 shadow-[inset_4px_0_0_var(--color-brand-orange)]" : ""}>
-                        <td>
+                        <td data-label="Nome">
                           <Link href={`/admin/iscritti/${e.member.id}`} className="link">
                             {e.member.lastName} {e.member.firstName}
                           </Link>
@@ -212,17 +212,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                             </span>
                           )}
                         </td>
-                        <td>
+                        <td data-label="WhatsApp">
                           <WhatsappToggle enrollmentId={e.id} on={e.whatsappGroup} />
                         </td>
-                        <td>
+                        <td data-label="Certificato">
                           <CertBadge {...cert} />
                         </td>
-                        <td>
+                        <td data-label="Abbonamento">
                           <SubBadge status={subStatuses.get(e.id)!} />
                         </td>
-                        <td>{formatDate(e.enrolledAt)}</td>
-                        <td>
+                        <td data-label="Iscritto dal">{formatDate(e.enrolledAt)}</td>
+                        <td data-label="Stato">
                           <form action={setEnrollmentStatus} className="flex gap-1">
                             <input type="hidden" name="id" value={e.id} />
                             <select name="status" defaultValue={e.status} className="input py-1">
@@ -235,7 +235,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                             <SubmitButton className="btn-secondary btn-sm">OK</SubmitButton>
                           </form>
                         </td>
-                        <td className="text-right">
+                        <td data-label="" className="text-right">
                           <form action={deleteEnrollment}>
                             <input type="hidden" name="id" value={e.id} />
                             <SubmitButton className="btn-danger btn-sm" confirm="Rimuovere l'iscrizione? (lo storico presenze resta)">

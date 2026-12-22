@@ -30,3 +30,30 @@ export const ROLES = { ADMIN: "Admin", INSTRUCTOR: "Istruttore" } as const;
 export function fullName(p: { firstName: string; lastName: string }) {
   return `${p.lastName} ${p.firstName}`;
 }
+
+/** Numero per i link: solo cifre, con prefisso 39 se è un numero italiano senza prefisso. */
+function phoneDigits(phone: string): string {
+  let d = phone.replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (d.length >= 9 && d.length <= 10) d = `39${d}`;
+  return d;
+}
+
+/** Link per aprire la chat WhatsApp con il numero. */
+export function whatsappLink(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const d = phoneDigits(phone);
+  return d.length >= 8 ? `https://wa.me/${d}` : null;
+}
+
+export function telLink(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  return `tel:+${phoneDigits(phone)}`;
+}
+
+/** Corsi di interesse annotati nelle note ("Interessato/a a: ..."). */
+export function interestFromNotes(notes: string | null | undefined): string | null {
+  const m = notes?.match(/Interessat[oa/]+ a:?\s*(.+)/i);
+  return m ? m[1].trim() : null;
+}

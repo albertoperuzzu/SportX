@@ -78,7 +78,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           const dayLessons = lessons.filter((l) => toDayString(l.date) === toDayString(d));
           const isToday = toDayString(d) === todayStr;
           return (
-            <div key={d.toISOString()} className={`rounded-xl p-2 ${isToday ? "bg-violet-50 ring-2 ring-brand-purple" : "bg-white/60"}`}>
+            <div key={d.toISOString()} className={`rounded-xl p-2 ${isToday ? "bg-violet-50 ring-2 ring-brand-purple" : "bg-white/60"} ${dayLessons.length === 0 && !isToday ? "hidden md:block" : ""}`}>
               <div className={`mb-2 text-xs font-bold uppercase ${isToday ? "text-brand-purple-dark" : "text-slate-500"}`}>
                 {formatLongDate(d)}
               </div>

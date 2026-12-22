@@ -32,7 +32,7 @@ body {
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/30 disabled:bg-slate-100;
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm sm:py-2 sm:text-sm outline-none transition focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/30 disabled:bg-slate-100;
 }
 
 @utility label {
@@ -64,7 +64,7 @@ body {
 }
 
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+  @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5;
 }
 
 @utility data-table {
@@ -81,4 +81,32 @@ body {
 
 @utility link {
   @apply font-medium text-brand-purple-dark hover:underline;
+}
+
+/* Tabelle "stack": su telefono ogni riga diventa una scheda con etichette (data-label sulle celle) */
+@media (max-width: 767px) {
+  .data-table.stack thead {
+    display: none;
+  }
+  .data-table.stack tr {
+    @apply block border-b border-slate-200 py-2;
+  }
+  .data-table.stack td {
+    @apply flex items-center justify-between gap-3 border-0 px-3 py-1 text-right;
+  }
+  .data-table.stack td::before {
+    content: attr(data-label);
+    @apply shrink-0 text-left text-[11px] font-semibold tracking-wide text-slate-500 uppercase;
+  }
+  .data-table.stack td:first-child::before,
+  .data-table.stack td[data-label=""]::before,
+  .data-table.stack td:not([data-label])::before {
+    display: none;
+  }
+  .data-table.stack td:first-child {
+    @apply flex-wrap justify-start text-left text-base font-semibold;
+  }
+  .data-table.stack td[data-label=""] {
+    @apply justify-end;
+  }
 }

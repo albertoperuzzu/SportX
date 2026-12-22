@@ -5,17 +5,25 @@ import { prisma } from "@/lib/db";
 import { createMember } from "../actions";
 import { MemberFields } from "../MemberFields";
 
-export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ corso?: string }> }) {
-  const { corso } = await searchParams;
+export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ corso?: string; tipo?: string }> }) {
+  const { corso, tipo } = await searchParams;
+  const isLead = tipo === "lead";
   const courses = await prisma.course.findMany({ where: { active: true }, orderBy: { name: "asc" } });
 
   return (
     <>
-      <PageHeader title="Nuovo iscritto" subtitle="Certificato medico e pagamenti si aggiungono dalla scheda dopo il salvataggio." />
+      <PageHeader
+        title={isLead ? "Nuovo lead" : "Nuovo iscritto"}
+        subtitle={
+          isLead
+            ? "Un contatto non ancora iscritto a un corso. Quando si iscrive, aggiungi il corso dalla sua scheda."
+            : "Certificato medico e pagamenti si aggiungono dalla scheda dopo il salvataggio."
+        }
+      />
       <div className="card">
         <ActionForm action={createMember} className="space-y-4">
-          <MemberFields />
-          <Field label="Iscrivi subito al corso" className="max-w-sm">
+          <MemberFields defaultStatus={isLead ? "DA_CONTATTARE" : "ISCRITTO"} />
+          <Field label={isLead ? "Iscrivi subito a un corso (diventa iscritto)" : "Iscrivi subito al corso"} className="max-w-sm">
             <select name="courseId" defaultValue={corso ?? ""} className="input">
               <option value="">— Nessuno —</option>
               {courses.map((c) => (
@@ -25,7 +33,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
               ))}
             </select>
           </Field>
-          <SubmitButton className="btn-accent">Salva iscritto</SubmitButton>
+          <SubmitButton className="btn-accent w-full sm:w-auto">{isLead ? "Salva lead" : "Salva iscritto"}</SubmitButton>
         </ActionForm>
       </div>
     </>

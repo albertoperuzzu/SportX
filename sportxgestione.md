@@ -80,7 +80,8 @@ Il logo "X" Ã¨ ricreato in SVG in `src/components/Logo.tsx`.
 |---|---|
 | `/login`, `/cambia-password` | Accesso e cambio password |
 | `/admin` | Dashboard: KPI, abbonamenti da rinnovare, certificati da sistemare, anagrafiche da completare, lezioni di oggi, ultimi pagamenti |
-| `/admin/iscritti` (+ `/nuovo`, `/[id]`) | Lista con ricerca/filtri; scheda con anagrafica, certificati, corsi, abbonamenti, pagamenti, presenze |
+| `/admin/iscritti` (+ `/nuovo`, `/[id]`) | Solo persone con almeno un corso attivo, con ricerca/filtri; scheda con contatti rapidi, corsi e gruppo WhatsApp, certificati, abbonamenti, pagamenti, presenze, anagrafica |
+| `/admin/leads` | Contatti senza corso attivo (stessa scheda di dettaglio `/admin/iscritti/[id]`) |
 | `/admin/corsi` (+ `/nuovo`, `/[id]`) | Corsi, orari settimanali, lezioni, iscritti al corso |
 | `/admin/pagamenti` | Registro con filtri e totale |
 | `/admin/utenti` | Utenti/istruttori: crea, modifica, reset password, disattiva |
@@ -110,6 +111,8 @@ Il logo "X" Ã¨ ricreato in SVG in `src/components/Logo.tsx`.
 - [x] Tesserato CSEN (`Member.csenMember`, evidenziato in arancio) e gruppo WhatsApp per corso (`Enrollment.whatsappGroup`, toggle in scheda iscritto e pagina corso) (2026-12-22)
 - [x] Lista iscritti leggibile da telefono (schede), pillole per stato, filtri CSEN / non nel gruppo WhatsApp (2026-12-22)
 - [x] Icona app (Aggiungi a Home iPhone) e favicon = la X del logo (`src/app/apple-icon.tsx`, `src/app/icon.tsx`, `src/lib/logo-svg.ts`) (2026-12-22)
+- [x] Iscritti = solo chi ha un corso attivo; nuova sezione **Leads** (`/admin/leads`) per i contatti senza corso, con "Interessato/a a" dalle note; "+ Nuovo lead" (2026-12-22)
+- [x] Ottimizzazione telefono: menu burger, schede al posto delle tabelle (classe `data-table stack`), input a 16px (niente zoom iOS), pulsanti Chiama/WhatsApp, toggle WA direttamente in lista (2026-12-22)
 - [ ] **Import in produzione** del foglio (lo lancia Alberto con la stringa Neon, vedi sotto)
 - [ ] Primo accesso admin in produzione e creazione degli istruttori
 - [ ] Dopo l'import: assegnare istruttori e orari ai corsi creati (Tai Chi, Ginnastica Posturale, Mental Squat, Yoga), inserire scadenze certificati
