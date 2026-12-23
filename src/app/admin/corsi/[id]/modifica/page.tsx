@@ -144,7 +144,9 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
       {course.enrollments.length > 0 && (
         <section className="card mt-4">
           <h2 className="mb-1 font-bold">Iscrizioni</h2>
-          <p className="mb-2 text-xs text-slate-500">Sospendi o termina chi smette di frequentare; ✕ toglie l&apos;iscrizione (le presenze restano).</p>
+          <p className="mb-2 text-xs text-slate-500">
+            Sospendi o termina chi smette di frequentare; ✕ toglie l&apos;iscrizione (le presenze restano).
+          </p>
           <ul className="divide-y divide-slate-100">
             {course.enrollments.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -183,7 +185,9 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
       <div className="mt-8 flex flex-col gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
         <form action={toggleCourseActive}>
           <input type="hidden" name="id" value={course.id} />
-          <SubmitButton className="btn-secondary min-h-11 w-full sm:w-auto">{course.active ? "Archivia corso" : "Riattiva corso"}</SubmitButton>
+          <SubmitButton className="btn-secondary min-h-11 w-full sm:w-auto">
+            {course.active ? "Archivia corso" : "Riattiva corso"}
+          </SubmitButton>
         </form>
         <form action={deleteCourse}>
           <input type="hidden" name="id" value={course.id} />

@@ -4,7 +4,15 @@ import { Badge, CertBadge, PageHeader } from "@/components/ui";
 import { certificateStatus } from "@/lib/certificates";
 import { prisma } from "@/lib/db";
 import { formatDate, today } from "@/lib/dates";
-import { CERTIFICATE_TYPES, CONTACT_STATUS, CONTACT_STATUS_COLORS, ENROLLMENT_STATUS, formatEuro, PAYMENT_METHODS, PAYMENT_REASONS } from "@/lib/format";
+import {
+  CERTIFICATE_TYPES,
+  CONTACT_STATUS,
+  CONTACT_STATUS_COLORS,
+  ENROLLMENT_STATUS,
+  formatEuro,
+  PAYMENT_METHODS,
+  PAYMENT_REASONS,
+} from "@/lib/format";
 import { SubBadge } from "@/components/SubBadge";
 import { BottomBar, BottomBarMore } from "@/components/BottomBar";
 import { ContactButtons, CsenBadge, WhatsappToggle } from "@/components/Flags";
@@ -95,7 +103,6 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
         </nav>
       </div>
 
-
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
           <h2 className="mb-2 font-bold">Dati</h2>
@@ -157,7 +164,10 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                               <strong className="text-slate-800">{SUBSCRIPTION_TYPES[sub.type]}</strong> {formatDate(sub.startDate)} →{" "}
                               {formatDate(sub.endDate)}
                               {sub.type === "CARNET" && (
-                                <> · {status.carnetUsage.get(sub.id) ?? 0}/{sub.entries ?? CARNET_ENTRIES} ingressi</>
+                                <>
+                                  {" "}
+                                  · {status.carnetUsage.get(sub.id) ?? 0}/{sub.entries ?? CARNET_ENTRIES} ingressi
+                                </>
                               )}
                               {sub.price && <> · {formatEuro(sub.price)}</>}
                               {sub.notes && <span className="block text-xs text-slate-500">{sub.notes}</span>}
@@ -206,7 +216,9 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                 <li key={p.id} className="flex items-baseline justify-between gap-3 py-1.5">
                   <span className="min-w-0">
                     {PAYMENT_REASONS[p.reason]}
-                    {(p.course || p.period) && <span className="text-slate-600"> · {[p.course?.name, p.period].filter(Boolean).join(" · ")}</span>}
+                    {(p.course || p.period) && (
+                      <span className="text-slate-600"> · {[p.course?.name, p.period].filter(Boolean).join(" · ")}</span>
+                    )}
                     <span className="block text-xs text-slate-500">
                       {formatDate(p.date)} · {PAYMENT_METHODS[p.method]}
                       {p.notes && <> · {p.notes}</>}

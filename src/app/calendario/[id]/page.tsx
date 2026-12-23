@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -68,18 +67,14 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             {lesson.course.location && ` · ${lesson.course.location}`}
           </span>
         }
-        actions={
-          <Link href={`/calendario?settimana=${toDayString(lesson.date)}`} className="btn-secondary">
-            ← Calendario
-          </Link>
-        }
+        back={{ href: `/calendario?giorno=${toDayString(lesson.date)}`, label: "Calendario" }}
       />
 
       {lesson.cancelled && (
         <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">Questa lezione è stata annullata.</p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px] lg:gap-6">
         <section className="card">
           <h2 className="mb-3 font-bold">Presenze</h2>
           {people.length === 0 ? (
@@ -88,12 +83,11 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <ActionForm action={saveAttendance} key={people.map((p) => p.id).join()}>
               <input type="hidden" name="lessonId" value={lesson.id} />
               <AttendanceList people={people} />
-              <SubmitButton className="btn-primary mt-4 w-full py-3">Salva presenze</SubmitButton>
             </ActionForm>
           )}
         </section>
 
-        <div className="space-y-6">
+        <div className="space-y-4 lg:space-y-6">
           <section className="card">
             <h2 className="mb-1 font-bold">Aggiungi persona</h2>
             <p className="mb-3 text-xs text-slate-500">
@@ -115,7 +109,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
               <Field label="Telefono">
                 <input name="phone" type="tel" className="input" />
               </Field>
-              <SubmitButton className="btn-accent w-full">Aggiungi e segna presente</SubmitButton>
+              <SubmitButton className="btn-accent min-h-12 w-full">Aggiungi e segna presente</SubmitButton>
             </ActionForm>
           </section>
 
@@ -123,12 +117,18 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <h2 className="mb-3 font-bold">Note lezione</h2>
             <ActionForm action={updateLessonInfo} className="space-y-3">
               <input type="hidden" name="lessonId" value={lesson.id} />
-              <textarea name="notes" rows={3} defaultValue={lesson.notes ?? ""} className="input" placeholder="Es. lezione spostata in sala B" />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="cancelled" defaultChecked={lesson.cancelled} className="h-4 w-4" />
+              <textarea
+                name="notes"
+                rows={3}
+                defaultValue={lesson.notes ?? ""}
+                className="input"
+                placeholder="Es. lezione spostata in sala B"
+              />
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" name="cancelled" defaultChecked={lesson.cancelled} className="h-5 w-5" />
                 Lezione annullata
               </label>
-              <SubmitButton className="btn-secondary">Salva</SubmitButton>
+              <SubmitButton className="btn-secondary min-h-11">Salva note</SubmitButton>
             </ActionForm>
           </section>
         </div>
