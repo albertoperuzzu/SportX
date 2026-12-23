@@ -22,11 +22,11 @@ export function ActionForm({ action, children, resetOnSuccess, ...rest }: Props)
     <form ref={ref} action={formAction} {...rest}>
       {children}
       {state?.error && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="col-span-full mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {state.error}
         </p>
       )}
-      {state?.ok && <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.ok}</p>}
+      {state?.ok && <p className="col-span-full mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.ok}</p>}
     </form>
   );
 }

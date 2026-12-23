@@ -69,7 +69,9 @@ export async function updateCourse(_: ActionState, form: FormData): Promise<Acti
   if ("error" in res) return { error: res.error };
   await prisma.course.update({ where: { id }, data: res.data });
   await generateLessons(id);
-  revalidatePath(`/admin/corsi/${id}`);
+  revalidatePath(`/admin/corsi/${id}`, "layout");
+  const back = redirectTarget(form);
+  if (back) redirect(back);
   return { ok: "Corso aggiornato." };
 }
 
@@ -78,7 +80,8 @@ export async function toggleCourseActive(form: FormData) {
   const id = str(form, "id");
   const course = await prisma.course.findUniqueOrThrow({ where: { id } });
   await prisma.course.update({ where: { id }, data: { active: !course.active } });
-  revalidatePath(`/admin/corsi/${id}`);
+  revalidatePath("/admin/corsi");
+  revalidatePath(`/admin/corsi/${id}`, "layout");
 }
 
 /** Elimina il corso con orari, lezioni, presenze, iscrizioni e abbonamenti. I pagamenti restano (senza corso). */
@@ -99,7 +102,7 @@ export async function addSlot(_: ActionState, form: FormData): Promise<ActionSta
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   await prisma.courseSlot.create({ data: { courseId, ...parsed.data } });
   const created = await generateLessons(courseId);
-  revalidatePath(`/admin/corsi/${courseId}`);
+  revalidatePath(`/admin/corsi/${courseId}`, "layout");
   return { ok: `Orario aggiunto: create ${created} lezioni.` };
 }
 
@@ -107,7 +110,7 @@ export async function removeSlot(form: FormData) {
   await requireAdmin();
   const slot = await prisma.courseSlot.delete({ where: { id: str(form, "id") } });
   await removeOrphanLessons(slot.courseId);
-  revalidatePath(`/admin/corsi/${slot.courseId}`);
+  revalidatePath(`/admin/corsi/${slot.courseId}`, "layout");
 }
 
 export async function addExtraLesson(_: ActionState, form: FormData): Promise<ActionState> {
@@ -123,14 +126,14 @@ export async function addExtraLesson(_: ActionState, form: FormData): Promise<Ac
   });
   if (existing) return { error: "Esiste già una lezione in quella data e ora." };
   await prisma.lesson.create({ data: { courseId, date: parseDay(date), startTime, endTime } });
-  revalidatePath(`/admin/corsi/${courseId}`);
+  revalidatePath(`/admin/corsi/${courseId}`, "layout");
   return { ok: "Lezione aggiunta." };
 }
 
 export async function deleteLesson(form: FormData) {
   await requireAdmin();
   const lesson = await prisma.lesson.delete({ where: { id: str(form, "id") } });
-  revalidatePath(`/admin/corsi/${lesson.courseId}`);
+  revalidatePath(`/admin/corsi/${lesson.courseId}`, "layout");
 }
 
 export async function enrollMember(_: ActionState, form: FormData): Promise<ActionState> {
@@ -143,7 +146,7 @@ export async function enrollMember(_: ActionState, form: FormData): Promise<Acti
     create: { memberId, courseId },
     update: { status: "ATTIVA" },
   });
-  revalidatePath(`/admin/corsi/${courseId}`);
+  revalidatePath(`/admin/corsi/${courseId}`, "layout");
   revalidatePath(`/admin/iscritti/${memberId}`, "layout");
   const back = redirectTarget(form);
   if (back) redirect(back);
@@ -154,7 +157,7 @@ export async function setEnrollmentStatus(form: FormData) {
   await requireAdmin();
   const status = z.enum(["ATTIVA", "SOSPESA", "TERMINATA"]).parse(str(form, "status"));
   const e = await prisma.enrollment.update({ where: { id: str(form, "id") }, data: { status } });
-  revalidatePath(`/admin/corsi/${e.courseId}`);
+  revalidatePath(`/admin/corsi/${e.courseId}`, "layout");
   revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
 }
 
@@ -165,7 +168,7 @@ export async function toggleWhatsapp(form: FormData) {
     where: { id: str(form, "id") },
     data: { whatsappGroup: str(form, "value") === "true" },
   });
-  revalidatePath(`/admin/corsi/${e.courseId}`);
+  revalidatePath(`/admin/corsi/${e.courseId}`, "layout");
   revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
   revalidatePath("/admin/iscritti");
 }
@@ -173,6 +176,6 @@ export async function toggleWhatsapp(form: FormData) {
 export async function deleteEnrollment(form: FormData) {
   await requireAdmin();
   const e = await prisma.enrollment.delete({ where: { id: str(form, "id") } });
-  revalidatePath(`/admin/corsi/${e.courseId}`);
+  revalidatePath(`/admin/corsi/${e.courseId}`, "layout");
   revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
 }
