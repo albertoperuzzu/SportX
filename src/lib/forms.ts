@@ -22,3 +22,9 @@ export function parsePrice(form: FormData, key: string): number | null {
 export function bool(form: FormData, key: string): boolean {
   return form.get(key) === "on" || form.get(key) === "true";
 }
+
+/** Pagina a cui tornare dopo il salvataggio (campo nascosto "redirectTo"); null se assente o non interna all'admin. */
+export function redirectTarget(form: FormData): string | null {
+  const v = str(form, "redirectTo");
+  return /^\/admin\/[\w/-]*$/.test(v) ? v : null;
+}

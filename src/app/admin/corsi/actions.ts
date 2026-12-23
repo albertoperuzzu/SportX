@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parseDay } from "@/lib/dates";
-import { optStr, parsePrice, str, type ActionState } from "@/lib/forms";
+import { optStr, parsePrice, redirectTarget, str, type ActionState } from "@/lib/forms";
 import { generateLessons, removeOrphanLessons } from "@/lib/lessons";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data non valida.");
@@ -144,7 +144,9 @@ export async function enrollMember(_: ActionState, form: FormData): Promise<Acti
     update: { status: "ATTIVA" },
   });
   revalidatePath(`/admin/corsi/${courseId}`);
-  revalidatePath(`/admin/iscritti/${memberId}`);
+  revalidatePath(`/admin/iscritti/${memberId}`, "layout");
+  const back = redirectTarget(form);
+  if (back) redirect(back);
   return { ok: "Iscrizione registrata." };
 }
 
@@ -153,7 +155,7 @@ export async function setEnrollmentStatus(form: FormData) {
   const status = z.enum(["ATTIVA", "SOSPESA", "TERMINATA"]).parse(str(form, "status"));
   const e = await prisma.enrollment.update({ where: { id: str(form, "id") }, data: { status } });
   revalidatePath(`/admin/corsi/${e.courseId}`);
-  revalidatePath(`/admin/iscritti/${e.memberId}`);
+  revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
 }
 
 /** Segna/toglie il numero dal gruppo WhatsApp del corso. */
@@ -164,7 +166,7 @@ export async function toggleWhatsapp(form: FormData) {
     data: { whatsappGroup: str(form, "value") === "true" },
   });
   revalidatePath(`/admin/corsi/${e.courseId}`);
-  revalidatePath(`/admin/iscritti/${e.memberId}`);
+  revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
   revalidatePath("/admin/iscritti");
 }
 
@@ -172,5 +174,5 @@ export async function deleteEnrollment(form: FormData) {
   await requireAdmin();
   const e = await prisma.enrollment.delete({ where: { id: str(form, "id") } });
   revalidatePath(`/admin/corsi/${e.courseId}`);
-  revalidatePath(`/admin/iscritti/${e.memberId}`);
+  revalidatePath(`/admin/iscritti/${e.memberId}`, "layout");
 }

@@ -2,10 +2,26 @@ import Link from "next/link";
 import type { CertStatus } from "@/lib/certificates";
 import { formatDate } from "@/lib/dates";
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+  back,
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  actions?: React.ReactNode;
+  /** Link "← indietro" piccolo, sopra il titolo */
+  back?: { href: string; label: string };
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
       <div>
+        {back && (
+          <Link href={back.href} className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-slate-500 hover:text-slate-800">
+            ← {back.label}
+          </Link>
+        )}
         <h1 className="font-display text-2xl leading-tight text-brand-green sm:text-3xl">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-slate-500">{subtitle}</div>}
       </div>

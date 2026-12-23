@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ActionForm } from "@/components/ActionForm";
-import { SubmitButton } from "@/components/SubmitButton";
+import { FormButtons } from "@/components/FormPage";
 import { Field } from "@/components/ui";
 import { parseDay, todayString, toDayString } from "@/lib/dates";
 import { computeEndDate, SUBSCRIPTION_RULES, SUBSCRIPTION_TYPES, type SubscriptionType } from "@/lib/subscriptions";
@@ -16,15 +16,21 @@ const TYPES = Object.keys(SUBSCRIPTION_TYPES) as SubscriptionType[];
 export function SubscriptionForm({
   enrollments,
   action,
+  defaultEnrollmentId,
+  back,
 }: {
   enrollments: EnrollmentOption[];
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
+  defaultEnrollmentId?: string;
+  /** Pagina a cui tornare dopo il salvataggio (e con Annulla) */
+  back: string;
 }) {
-  const [enrollmentId, setEnrollmentId] = useState(enrollments[0]?.id ?? "");
+  const first = enrollments.find((e) => e.id === defaultEnrollmentId) ?? enrollments[0];
+  const [enrollmentId, setEnrollmentId] = useState(first?.id ?? "");
   const [type, setType] = useState<SubscriptionType>("MENSILE");
   const [start, setStart] = useState(todayString());
   const [end, setEnd] = useState(() => toDayString(computeEndDate("MENSILE", parseDay(todayString()))));
-  const [price, setPrice] = useState(enrollments[0]?.prices.MENSILE ?? "");
+  const [price, setPrice] = useState(first?.prices.MENSILE ?? "");
 
   const refresh = (nextType: SubscriptionType, nextStart: string, nextEnrollment: string) => {
     if (/^\d{4}-\d{2}-\d{2}$/.test(nextStart)) setEnd(toDayString(computeEndDate(nextType, parseDay(nextStart))));
@@ -32,7 +38,8 @@ export function SubscriptionForm({
   };
 
   return (
-    <ActionForm action={action} className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+    <ActionForm action={action} className="card grid gap-3 sm:grid-cols-2">
+      <input type="hidden" name="redirectTo" value={back} />
       <Field label="Corso">
         <select
           name="enrollmentId"
@@ -87,14 +94,14 @@ export function SubscriptionForm({
       <Field label="Prezzo €">
         <input name="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="input" />
       </Field>
-      <Field label="Note">
+      <Field label="Note" className="sm:col-span-2">
         <input name="notes" className="input" />
       </Field>
-      <p className="text-xs text-slate-500 sm:col-span-2 lg:col-span-4">
-        {SUBSCRIPTION_TYPES[type]}: {SUBSCRIPTION_RULES[type]}. Il pagamento si registra a parte, qui sotto.
+      <p className="text-xs text-slate-500 sm:col-span-2">
+        {SUBSCRIPTION_TYPES[type]}: {SUBSCRIPTION_RULES[type]}. Il pagamento si registra a parte, con &quot;+ Pagamento&quot; dalla scheda.
       </p>
-      <div className="sm:col-span-1 lg:col-span-2">
-        <SubmitButton className="btn-accent w-full">Aggiungi abbonamento</SubmitButton>
+      <div className="sm:col-span-2">
+        <FormButtons back={back} label="Salva abbonamento" />
       </div>
     </ActionForm>
   );

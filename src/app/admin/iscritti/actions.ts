@@ -6,10 +6,18 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parseDay } from "@/lib/dates";
-import { bool, optStr, parsePrice, str, type ActionState } from "@/lib/forms";
+import { bool, optStr, parsePrice, redirectTarget, str, type ActionState } from "@/lib/forms";
 import { CARNET_ENTRIES, computeEndDate } from "@/lib/subscriptions";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data non valida.");
+
+/** Aggiorna la scheda della persona (e le sue sottopagine); se il form lo chiede, torna alla pagina indicata. */
+function saved(memberId: string, form: FormData, ok: string): ActionState {
+  revalidatePath(`/admin/iscritti/${memberId}`, "layout");
+  const back = redirectTarget(form);
+  if (back) redirect(back);
+  return { ok };
+}
 
 function parseMember(form: FormData) {
   const parsed = z
@@ -71,14 +79,15 @@ export async function updateMember(_: ActionState, form: FormData): Promise<Acti
   const res = parseMember(form);
   if ("error" in res) return { error: res.error };
   await prisma.member.update({ where: { id }, data: { ...res.data, incomplete: bool(form, "incomplete") } });
-  revalidatePath(`/admin/iscritti/${id}`);
-  return { ok: "Anagrafica salvata." };
+  return saved(id, form, "Anagrafica salvata.");
 }
 
 export async function deleteMember(form: FormData) {
   await requireAdmin();
-  await prisma.member.delete({ where: { id: str(form, "id") } });
-  redirect("/admin/iscritti");
+  const id = str(form, "id");
+  const wasEnrolled = (await prisma.enrollment.count({ where: { memberId: id, status: "ATTIVA" } })) > 0;
+  await prisma.member.delete({ where: { id } });
+  redirect(wasEnrolled ? "/admin/iscritti" : "/admin/leads");
 }
 
 export async function addCertificate(_: ActionState, form: FormData): Promise<ActionState> {
@@ -96,14 +105,13 @@ export async function addCertificate(_: ActionState, form: FormData): Promise<Ac
       expiryDate: parseDay(parsed.data.expiryDate),
     },
   });
-  revalidatePath(`/admin/iscritti/${memberId}`);
-  return { ok: "Certificato registrato." };
+  return saved(memberId, form, "Certificato registrato.");
 }
 
 export async function deleteCertificate(form: FormData) {
   await requireAdmin();
   const c = await prisma.medicalCertificate.delete({ where: { id: str(form, "id") } });
-  revalidatePath(`/admin/iscritti/${c.memberId}`);
+  revalidatePath(`/admin/iscritti/${c.memberId}`, "layout");
 }
 
 const PRICE_BY_TYPE = {
@@ -151,14 +159,13 @@ export async function addSubscription(_: ActionState, form: FormData): Promise<A
   });
   if (enrollment.status !== "ATTIVA") await prisma.enrollment.update({ where: { id: enrollmentId }, data: { status: "ATTIVA" } });
   await prisma.member.update({ where: { id: enrollment.memberId }, data: { contactStatus: "ISCRITTO" } });
-  revalidatePath(`/admin/iscritti/${enrollment.memberId}`);
-  return { ok: "Abbonamento registrato. Ricordati di registrare il pagamento." };
+  return saved(enrollment.memberId, form, "Abbonamento registrato. Ricordati di registrare il pagamento.");
 }
 
 export async function deleteSubscription(form: FormData) {
   await requireAdmin();
   const s = await prisma.subscription.delete({ where: { id: str(form, "id") }, include: { enrollment: true } });
-  revalidatePath(`/admin/iscritti/${s.enrollment.memberId}`);
+  revalidatePath(`/admin/iscritti/${s.enrollment.memberId}`, "layout");
 }
 
 export async function addPayment(_: ActionState, form: FormData): Promise<ActionState> {
@@ -186,13 +193,13 @@ export async function addPayment(_: ActionState, form: FormData): Promise<Action
       notes: optStr(form, "notes"),
     },
   });
-  revalidatePath(`/admin/iscritti/${memberId}`);
-  return { ok: "Pagamento registrato." };
+  revalidatePath("/admin/pagamenti");
+  return saved(memberId, form, "Pagamento registrato.");
 }
 
 export async function deletePayment(form: FormData) {
   await requireAdmin();
   const p = await prisma.payment.delete({ where: { id: str(form, "id") } });
-  revalidatePath(`/admin/iscritti/${p.memberId}`);
+  revalidatePath(`/admin/iscritti/${p.memberId}`, "layout");
   revalidatePath("/admin/pagamenti");
 }
