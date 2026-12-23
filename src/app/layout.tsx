@@ -9,11 +9,12 @@ export const metadata: Metadata = {
   title: "SportX Gestionale",
   description: "Gestionale corsi, iscritti e presenze di ASD SportX",
   applicationName: "SportX",
-  appleWebApp: { capable: true, title: "SportX", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "SportX", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#036b3a",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -26,27 +26,29 @@ export function AppShell({ user, impersonator, children }: { user: User; imperso
     </form>
   );
 
+  const impersonationBar = impersonator && (
+    <div className="bg-amber-400 text-amber-950 shadow">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-safe py-2 text-sm md:px-4">
+        <span>
+          👁 Stai vedendo l&apos;app come <strong>{user.firstName} {user.lastName}</strong> ({ROLES[user.role]}).
+          <span className="hidden md:inline"> Le modifiche che fai vengono registrate come sue.</span>
+        </span>
+        <form action={stopImpersonating}>
+          <button className="min-h-11 rounded-lg bg-amber-950 px-3 py-1.5 font-semibold text-white hover:bg-black md:min-h-0">
+            Torna a {impersonator.firstName}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen">
-      {impersonator && (
-        <div className="bg-amber-400 text-amber-950 shadow">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
-            <span>
-              👁 Stai vedendo l&apos;app come <strong>{user.firstName} {user.lastName}</strong> ({ROLES[user.role]}). Le modifiche che
-              fai vengono registrate come sue.
-            </span>
-            <form action={stopImpersonating}>
-              <button className="rounded-lg bg-amber-950 px-3 py-1.5 font-semibold text-white hover:bg-black">
-                Torna a {impersonator.firstName}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <div className="hidden md:block">{impersonationBar}</div>
 
       {/* Telefono: barra compatta fissa in alto con menu burger */}
-      <header className="brand-gradient sticky top-0 z-40 text-white shadow md:hidden">
-        <div className="flex h-16 items-center justify-between gap-3 px-3">
+      <header className="brand-gradient sticky top-0 z-40 pt-safe text-white shadow md:hidden">
+        <div className="flex h-16 items-center justify-between gap-3 px-safe">
           <Link href={home} className="flex items-center gap-2 rounded-xl bg-white/95 px-2 py-1.5">
             <LogoMark className="h-7 w-9" />
             <span className="font-display text-lg leading-none tracking-wide brand-text">SPORTX</span>
@@ -58,6 +60,7 @@ export function AppShell({ user, impersonator, children }: { user: User; imperso
             logoutSlot={logoutButton}
           />
         </div>
+        {impersonationBar}
       </header>
 
       {/* Computer/tablet: logo, utente e schede */}
@@ -83,7 +86,7 @@ export function AppShell({ user, impersonator, children }: { user: User; imperso
         <NavLinks links={links} />
       </header>
 
-      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-safe pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-6">{children}</main>
     </div>
   );
 }

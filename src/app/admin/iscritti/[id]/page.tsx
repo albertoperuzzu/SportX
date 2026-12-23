@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { formatDate, today } from "@/lib/dates";
 import { CERTIFICATE_TYPES, CONTACT_STATUS, CONTACT_STATUS_COLORS, ENROLLMENT_STATUS, formatEuro, PAYMENT_METHODS, PAYMENT_REASONS } from "@/lib/format";
 import { SubBadge } from "@/components/SubBadge";
+import { BottomBar, BottomBarMore } from "@/components/BottomBar";
 import { ContactButtons, CsenBadge, WhatsappToggle } from "@/components/Flags";
 import { loadSubscriptionStatuses } from "@/lib/subscription-status";
 import { CARNET_ENTRIES, SUBSCRIPTION_TYPES } from "@/lib/subscriptions";
@@ -73,7 +74,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
 
       <div className="mb-4 space-y-3">
         <ContactButtons phone={member.phone} email={member.email} />
-        <nav className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <nav className="hidden flex-wrap gap-2 sm:flex">
           <Link href={`${base}/modifica`} className="btn-primary min-h-11">
             ✎ Modifica
           </Link>
@@ -93,6 +94,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
           </Link>
         </nav>
       </div>
+
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
@@ -241,6 +243,20 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
           )}
         </section>
       </div>
+
+      <BottomBar>
+        <Link href={`${base}/modifica`} className="btn-primary">
+          ✎ Modifica
+        </Link>
+        <Link href={`${base}/pagamento`} className="btn-accent">
+          + Pagamento
+        </Link>
+        <BottomBarMore>
+          {member.enrollments.length > 0 && <Link href={`${base}/abbonamento`}>+ Abbonamento</Link>}
+          <Link href={`${base}/certificato`}>+ Certificato</Link>
+          <Link href={`${base}/corso`}>Iscrivi a un corso</Link>
+        </BottomBarMore>
+      </BottomBar>
     </>
   );
 }

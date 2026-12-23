@@ -56,7 +56,7 @@ export function MobileMenu({
       {open && (
         <>
           <div className="fixed inset-0 -z-10 bg-slate-900/40" onClick={() => setOpen(false)} />
-          <nav className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-b-2xl bg-white p-3 text-slate-800 shadow-xl">
+          <nav className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto rounded-b-2xl bg-white p-3 text-slate-800 shadow-xl">
             <ul className="space-y-1">
               {links.map((l) => {
                 const active = isActive(l.href, pathname);

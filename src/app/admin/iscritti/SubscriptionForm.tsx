@@ -100,9 +100,7 @@ export function SubscriptionForm({
       <p className="text-xs text-slate-500 sm:col-span-2">
         {SUBSCRIPTION_TYPES[type]}: {SUBSCRIPTION_RULES[type]}. Il pagamento si registra a parte, con &quot;+ Pagamento&quot; dalla scheda.
       </p>
-      <div className="sm:col-span-2">
-        <FormButtons back={back} label="Salva abbonamento" />
-      </div>
+      <FormButtons back={back} label="Salva abbonamento" className="col-span-full" />
     </ActionForm>
   );
 }

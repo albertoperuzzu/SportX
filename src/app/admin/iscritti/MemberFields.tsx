@@ -30,7 +30,7 @@ export function MemberFields({ member, defaultStatus = "ISCRITTO" }: { member?: 
       <Field label="Luogo di nascita">
         <input name="birthPlace" defaultValue={member?.birthPlace ?? ""} className="input" />
       </Field>
-      <div />
+      <div className="hidden lg:block" />
       <Field label="Indirizzo">
         <input name="address" defaultValue={member?.address ?? ""} className="input" />
       </Field>
@@ -52,12 +52,12 @@ export function MemberFields({ member, defaultStatus = "ISCRITTO" }: { member?: 
       <Field label="Referente">
         <input name="referent" defaultValue={member?.referent ?? ""} className="input" placeholder="Es. NICO" />
       </Field>
-      <label className="flex items-center gap-2 self-end pb-2 text-sm">
-        <input type="checkbox" name="membershipForm" defaultChecked={member?.membershipForm} className="h-4 w-4" />
+      <label className="flex min-h-11 items-center gap-3 self-end text-sm">
+        <input type="checkbox" name="membershipForm" defaultChecked={member?.membershipForm} className="h-5 w-5" />
         Modulo di tesseramento firmato
       </label>
-      <label className="flex items-center gap-2 self-end rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">
-        <input type="checkbox" name="csenMember" defaultChecked={member?.csenMember} className="h-4 w-4 accent-brand-orange" />
+      <label className="flex min-h-11 items-center gap-3 self-end rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">
+        <input type="checkbox" name="csenMember" defaultChecked={member?.csenMember} className="h-5 w-5 accent-brand-orange" />
         Tesserato CSEN
       </label>
       <Field label="Note" className="sm:col-span-2 lg:col-span-3">

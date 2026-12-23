@@ -1,5 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
-import { SubmitButton } from "@/components/SubmitButton";
+import { FormButtons } from "@/components/FormPage";
 import { PageHeader } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { createCourse } from "../actions";
@@ -13,7 +13,7 @@ export default async function NewCoursePage() {
       <div className="card max-w-2xl">
         <ActionForm action={createCourse} className="space-y-4">
           <CourseFields instructors={instructors} />
-          <SubmitButton className="btn-accent">Crea corso</SubmitButton>
+          <FormButtons back="/admin/corsi" label="Crea corso" />
         </ActionForm>
       </div>
     </>

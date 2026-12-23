@@ -9,6 +9,7 @@ import { loadSubscriptionStatuses } from "@/lib/subscription-status";
 import { SUBSCRIPTION_TYPES } from "@/lib/subscriptions";
 import { PRICE_FIELDS } from "../CourseFields";
 import { SubBadge } from "@/components/SubBadge";
+import { BottomBar } from "@/components/BottomBar";
 import { CsenBadge, WhatsappToggle } from "@/components/Flags";
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -60,7 +61,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         }
       />
 
-      <nav className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <nav className="mb-4 hidden flex-wrap gap-2 sm:flex">
         <Link href={`${base}/modifica`} className="btn-primary min-h-11">
           ✎ Modifica
         </Link>
@@ -210,6 +211,15 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
           )}
         </section>
       </div>
+
+      <BottomBar>
+        <Link href={`${base}/modifica`} className="btn-primary">
+          ✎ Modifica
+        </Link>
+        <Link href={`${base}/iscrivi`} className="btn-accent">
+          + Iscrivi persona
+        </Link>
+      </BottomBar>
     </>
   );
 }

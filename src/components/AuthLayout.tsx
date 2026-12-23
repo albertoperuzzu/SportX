@@ -2,7 +2,7 @@ import { LogoMark } from "./Logo";
 
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="brand-gradient flex min-h-screen items-center justify-center p-4">
+    <div className="brand-gradient flex min-h-dvh items-center justify-center px-safe pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
         <div className="mb-6 text-center">
           <LogoMark className="mx-auto h-16 w-20" />

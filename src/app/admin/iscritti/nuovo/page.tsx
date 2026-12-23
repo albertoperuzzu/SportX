@@ -1,5 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
-import { SubmitButton } from "@/components/SubmitButton";
+import { FormButtons } from "@/components/FormPage";
 import { Field, PageHeader } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { createMember } from "../actions";
@@ -8,6 +8,7 @@ import { MemberFields } from "../MemberFields";
 export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ corso?: string; tipo?: string }> }) {
   const { corso, tipo } = await searchParams;
   const isLead = tipo === "lead";
+  const back = corso ? `/admin/corsi/${corso}` : isLead ? "/admin/leads" : "/admin/iscritti";
   const courses = await prisma.course.findMany({ where: { active: true }, orderBy: { name: "asc" } });
 
   return (
@@ -33,7 +34,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
               ))}
             </select>
           </Field>
-          <SubmitButton className="btn-accent w-full sm:w-auto">{isLead ? "Salva lead" : "Salva iscritto"}</SubmitButton>
+          <FormButtons back={back} label={isLead ? "Salva lead" : "Salva iscritto"} />
         </ActionForm>
       </div>
     </>
