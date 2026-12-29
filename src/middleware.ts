@@ -14,7 +14,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/cambia-password", req.url));
   }
   if (pathname.startsWith("/admin") && session.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/calendario", req.url));
+    return NextResponse.redirect(new URL("/oggi", req.url));
   }
   return NextResponse.next();
 }

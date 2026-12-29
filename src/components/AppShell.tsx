@@ -18,8 +18,11 @@ export function AppShell({ user, impersonator, children }: { user: User; imperso
           { href: "/admin/pagamenti", label: "Pagamenti" },
           { href: "/admin/utenti", label: "Utenti" },
         ]
-      : [{ href: "/calendario", label: "Calendario" }];
-  const home = user.role === "ADMIN" ? "/admin" : "/calendario";
+      : [
+          { href: "/oggi", label: "Oggi" },
+          { href: "/calendario", label: "Calendario" },
+        ];
+  const home = user.role === "ADMIN" ? "/admin" : "/oggi";
   const logoutButton = (
     <form action={logout}>
       <button className="btn-secondary btn-sm">Esci</button>
@@ -30,7 +33,11 @@ export function AppShell({ user, impersonator, children }: { user: User; imperso
     <div className="bg-amber-400 text-amber-950 shadow">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-safe py-2 text-sm md:px-4">
         <span>
-          👁 Stai vedendo l&apos;app come <strong>{user.firstName} {user.lastName}</strong> ({ROLES[user.role]}).
+          👁 Stai vedendo l&apos;app come{" "}
+          <strong>
+            {user.firstName} {user.lastName}
+          </strong>{" "}
+          ({ROLES[user.role]}).
           <span className="hidden md:inline"> Le modifiche che fai vengono registrate come sue.</span>
         </span>
         <form action={stopImpersonating}>

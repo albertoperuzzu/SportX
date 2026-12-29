@@ -76,5 +76,5 @@ export async function impersonate(form: FormData) {
   const target = await prisma.user.findUnique({ where: { id: str(form, "id") } });
   if (!target || !target.active || target.role !== "INSTRUCTOR") return;
   await startSession(target, admin.id);
-  redirect("/calendario");
+  redirect("/oggi");
 }

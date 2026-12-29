@@ -63,7 +63,7 @@ export async function requireUser(opts: { admin?: boolean } = {}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.mustChangePassword && !(await getImpersonator())) redirect("/cambia-password");
-  if (opts.admin && user.role !== "ADMIN") redirect("/calendario");
+  if (opts.admin && user.role !== "ADMIN") redirect("/oggi");
   return user;
 }
 

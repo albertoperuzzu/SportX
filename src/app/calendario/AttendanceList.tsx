@@ -3,14 +3,23 @@
 import { useState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
 
-type Person = { id: string; name: string; present: boolean; warnings: string[]; info?: string; incomplete?: boolean };
+type Person = { id: string; name: string; present: boolean; warnings: string[]; info?: string; tag?: string };
 
 /**
  * Elenco presenti/assenti con toggle grandi, pensato per l'uso da telefono con una mano:
  * contatore e "Salva presenze" restano attaccati al fondo dello schermo. Va messo dentro il form delle presenze.
+ * Le scelte non ancora salvate sopravvivono all'aggiunta rapida di una persona (che arriva già presente).
  */
 export function AttendanceList({ people }: { people: Person[] }) {
   const [present, setPresent] = useState(() => new Set(people.filter((p) => p.present).map((p) => p.id)));
+  const [known, setKnown] = useState(() => new Set(people.map((p) => p.id)));
+
+  // Persone nuove (aggiunta rapida): si prende il loro stato salvato, senza toccare le scelte in corso sulle altre.
+  const added = people.filter((p) => !known.has(p.id));
+  if (added.length > 0) {
+    setKnown(new Set(people.map((p) => p.id)));
+    setPresent((prev) => new Set([...prev, ...added.filter((p) => p.present).map((p) => p.id)]));
+  }
 
   const toggle = (id: string) =>
     setPresent((prev) => {
@@ -19,6 +28,7 @@ export function AttendanceList({ people }: { people: Person[] }) {
       else next.add(id);
       return next;
     });
+  const unsaved = people.some((p) => p.present !== present.has(p.id));
 
   return (
     <div>
@@ -47,7 +57,7 @@ export function AttendanceList({ people }: { people: Person[] }) {
               >
                 <span>
                   <span className="font-semibold">{p.name}</span>
-                  {p.incomplete && <span className="ml-2 text-xs text-amber-700">(nuovo)</span>}
+                  {p.tag && <span className="ml-2 text-xs font-semibold text-amber-700">({p.tag})</span>}
                   {p.warnings.map((w) => (
                     <span key={w} className="block text-xs text-red-600">
                       ⚠ {w}
@@ -66,11 +76,12 @@ export function AttendanceList({ people }: { people: Person[] }) {
         })}
       </ul>
       <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-safe backdrop-blur sm:-mx-5 sm:px-5">
-        <span className="shrink-0 text-sm">
+        <span className="shrink-0 text-sm leading-tight">
           <strong className="text-lg">{present.size}</strong>
           <span className="text-slate-500">/{people.length} presenti</span>
+          {unsaved && <span className="block text-xs font-semibold text-brand-orange">da salvare</span>}
         </span>
-        <SubmitButton className="btn-primary min-h-12 flex-1 text-base">Salva presenze</SubmitButton>
+        <SubmitButton className={`${unsaved ? "btn-accent" : "btn-primary"} min-h-12 flex-1 text-base`}>Salva presenze</SubmitButton>
       </div>
     </div>
   );

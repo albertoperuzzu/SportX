@@ -18,8 +18,10 @@ import { BottomBar, BottomBarMore } from "@/components/BottomBar";
 import { ContactButtons, CsenBadge, WhatsappToggle } from "@/components/Flags";
 import { loadSubscriptionStatuses } from "@/lib/subscription-status";
 import { CARNET_ENTRIES, SUBSCRIPTION_TYPES } from "@/lib/subscriptions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const member = await prisma.member.findUnique({
     where: { id },

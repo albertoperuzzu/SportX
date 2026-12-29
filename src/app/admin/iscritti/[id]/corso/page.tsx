@@ -5,8 +5,10 @@ import { FormButtons, FormPage } from "@/components/FormPage";
 import { Field } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { enrollMember } from "../../../corsi/actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function EnrollPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const [member, courses] = await Promise.all([
     prisma.member.findUnique({ where: { id }, include: { enrollments: true } }),

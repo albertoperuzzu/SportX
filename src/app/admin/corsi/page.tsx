@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { formatDate, WEEKDAYS_SHORT } from "@/lib/dates";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function CoursesPage() {
+  await requireAdmin();
   const courses = await prisma.course.findMany({
     orderBy: [{ active: "desc" }, { name: "asc" }],
     include: {

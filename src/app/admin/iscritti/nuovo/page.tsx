@@ -4,8 +4,10 @@ import { Field, PageHeader } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { createMember } from "../actions";
 import { MemberFields } from "../MemberFields";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ corso?: string; tipo?: string }> }) {
+  await requireAdmin();
   const { corso, tipo } = await searchParams;
   const isLead = tipo === "lead";
   const back = corso ? `/admin/corsi/${corso}` : isLead ? "/admin/leads" : "/admin/iscritti";

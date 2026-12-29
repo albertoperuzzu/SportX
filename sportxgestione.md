@@ -1,7 +1,7 @@
 ﻿# SportX Gestionale — obiettivi e stato
 
 > Documento di riferimento del progetto: va aggiornato a ogni sessione di lavoro.
-> Ultimo aggiornamento: 2026-12-23
+> Ultimo aggiornamento: 2026-12-29
 
 ## Obiettivo
 
@@ -13,7 +13,7 @@ certificati medici e presenze. Deve essere usato online da soci (admin) e istrut
 | Ruolo | Cosa può fare |
 |---|---|
 | **Admin** | Tutto: iscritti (anagrafica completa), certificati, pagamenti, corsi, orari, lezioni, utenti/istruttori, calendario di tutti i corsi |
-| **Istruttore** | Calendario delle lezioni **dei propri corsi**, registrazione presenze, aggiunta rapida di una persona (nome, cognome, email, telefono), note/annullamento lezione |
+| **Istruttore** | Home "Lezione di oggi" e calendario delle lezioni **dei propri corsi**, registrazione presenze, aggiunta rapida di chi fa la prova (nome, cognome, telefono; email facoltativa), note/annullamento lezione. Dei pagamenti/abbonamenti vede solo gli avvisi generici (abbonamento scaduto, carnet esaurito, nessun abbonamento, certificato scaduto/mancante) |
 
 ### Abbonamenti
 
@@ -38,7 +38,8 @@ Ogni iscrizione a un corso ha uno o più abbonamenti (storico, rinnovi):
 ### Stato contatto
 
 Ogni persona ha uno stato: **Da contattare → Contattato → In prova → Iscritto**, più il **referente** (socio che la segue, es. NICO, MARI) e il flag "modulo di tesseramento firmato".
-- Chi viene aggiunto al volo dall'istruttore entra come "In prova" (se era già in lista come contatto, viene riconosciuto da email o telefono e promosso a "In prova").
+- Chi viene aggiunto al volo dall'istruttore entra come "In prova" (se era già in lista come contatto, viene riconosciuto da email o telefono
+  **più lo stesso cognome** e promosso a "In prova"; con cognome diverso si crea una persona nuova, da unire a mano se è un doppione).
 - Assegnare un abbonamento porta la persona a "Iscritto".
 - La dashboard mostra il conteggio per stato; "Abbonamenti da rinnovare" considera solo gli Iscritti.
 
@@ -53,6 +54,8 @@ Ogni persona ha uno stato: **Da contattare → Contattato → In prova → Iscri
 - **Prisma 6** + **PostgreSQL** (Neon in produzione)
 - Auth fatta in casa: `bcryptjs` + JWT firmato con `jose` in cookie httpOnly (`src/lib/session.ts`, `src/lib/auth.ts`).
   Il middleware fa un controllo veloce sul cookie; ogni pagina/azione ricontrolla utente e ruolo sul DB (`requireUser` / `requireAdmin`).
+  **Ogni pagina admin chiama `requireAdmin()`**, non basta il layout: Next può renderizzare una pagina senza rieseguire il layout,
+  e il ruolo nel cookie può essere vecchio (admin declassato o disattivato). Le server action admin iniziano tutte con `requireAdmin()`.
 - Validazione con `zod`. Date "solo giorno" salvate come mezzanotte UTC: usare sempre gli helper di `src/lib/dates.ts`.
 - Hosting previsto: **Vercel** (Hobby, gratis) + **Neon** (Free, 0.5 GB).
 - Sviluppo locale: Postgres "finto" con **PGlite** (`npm run db:local`), niente Docker né installazioni.
@@ -91,7 +94,8 @@ Il logo "X" è ricreato in SVG in `src/components/Logo.tsx`.
 | `/admin/corsi/[id]/iscrivi` | Iscrive una persona già in archivio (o rimanda a "+ Nuovo iscritto") |
 | `/admin/pagamenti` | Registro con filtri e totale |
 | `/admin/utenti` | Utenti/istruttori: crea, modifica, reset password, disattiva |
-| `/calendario` (+ `/[id]`) | Telefono: striscia dei 7 giorni + lezioni del giorno (`?giorno=`); computer: settimana a 7 colonne. Pagina lezione con presenze (contatore e Salva attaccati in basso), aggiunta rapida, note |
+| `/oggi` | **Home dell'istruttore** (`/`, logo, "Vedi come" e i rifiuti di `/admin` portano qui): lezioni di oggi dei suoi corsi con "Segna presenze"; se oggi non ne ha, "Ultima lezione" (con pulsante) e "Prossima lezione". Niente redirect diretto alla lezione, scelta voluta: home sempre uguale, "indietro" che funziona |
+| `/calendario` (+ `/[id]`) | Telefono: striscia dei 7 giorni + lezioni del giorno (`?giorno=`); computer: settimana a 7 colonne. Pagina lezione: presenze (contatore, "da salvare" e Salva attaccati in basso; le scelte non salvate restano dopo un'aggiunta), "Aggiungi persona (prova)", note. L'istruttore non vede dettagli di abbonamento né "(nuovo)"; torna a "Oggi". Lezione di un corso non suo → `/oggi` |
 
 Componenti per il telefono: `BottomBar` (barra azioni fissa in basso), `FormPage`/`FormButtons` (pagina-form con Salva attaccato in basso),
 utility CSS `pt-safe`/`px-safe`/`pb-safe` per la safe area di iPhone (`viewport-fit=cover`, status bar `black-translucent`).
@@ -125,6 +129,10 @@ utility CSS `pt-safe`/`px-safe`/`pb-safe` per la safe area di iPhone (`viewport-
 - [x] Schede iscritto e corso in sola lettura; modifica e aggiunte (pagamento, abbonamento, certificato, iscrizione) in pagine dedicate (2026-12-23)
 - [x] iPhone: safe area con app aperta dalla Home, barra azioni in basso, Salva sempre raggiungibile, dashboard "Oggi" compatta,
   calendario a giorni su telefono, pagina presenze comoda con una mano (2026-12-23)
+- [x] Esperienza istruttore da telefono: home "Lezione di oggi" (`/oggi`), pagina lezione con presenze in primo piano e aggiunta prova
+  semplificata, avvisi senza dettagli di abbonamento; "Vedi come" mostra la stessa esperienza (2026-12-29)
+- [x] Sicurezza: `requireAdmin()` in ogni pagina admin, presenze accettate solo per persone del corso, aggiunta rapida che riusa
+  una persona esistente solo con lo stesso cognome; verificato con richieste HTTP vere (pagine, action admin, action calendario) (2026-12-29)
 - [ ] **Import in produzione** del foglio (lo lancia Alberto con la stringa Neon, vedi sotto)
 - [ ] Primo accesso admin in produzione e creazione degli istruttori
 - [ ] Dopo l'import: assegnare istruttori e orari ai corsi creati (Tai Chi, Ginnastica Posturale, Mental Squat, Yoga), inserire scadenze certificati

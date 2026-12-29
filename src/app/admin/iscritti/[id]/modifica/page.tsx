@@ -9,6 +9,7 @@ import { SUBSCRIPTION_TYPES } from "@/lib/subscriptions";
 import { setEnrollmentStatus } from "../../../corsi/actions";
 import { deleteCertificate, deleteMember, deletePayment, deleteSubscription, updateMember } from "../../actions";
 import { MemberFields } from "../../MemberFields";
+import { requireAdmin } from "@/lib/auth";
 
 function DeleteButton({ action, id, confirm }: { action: (form: FormData) => Promise<void>; id: string; confirm: string }) {
   return (
@@ -22,6 +23,7 @@ function DeleteButton({ action, id, confirm }: { action: (form: FormData) => Pro
 }
 
 export default async function EditMemberPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const member = await prisma.member.findUnique({
     where: { id },

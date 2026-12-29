@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { addSubscription } from "../../actions";
 import { PRICE_FIELDS } from "../../../corsi/CourseFields";
 import { SubscriptionForm } from "../../SubscriptionForm";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function NewSubscriptionPage({
   params,
@@ -13,6 +14,7 @@ export default async function NewSubscriptionPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ iscrizione?: string }>;
 }) {
+  await requireAdmin();
   const [{ id }, { iscrizione }] = await Promise.all([params, searchParams]);
   const member = await prisma.member.findUnique({
     where: { id },

@@ -11,8 +11,10 @@ import { PRICE_FIELDS } from "../CourseFields";
 import { SubBadge } from "@/components/SubBadge";
 import { BottomBar } from "@/components/BottomBar";
 import { CsenBadge, WhatsappToggle } from "@/components/Flags";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const course = await prisma.course.findUnique({
     where: { id },

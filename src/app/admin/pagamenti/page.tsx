@@ -4,10 +4,12 @@ import { EmptyState, PageHeader } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { formatDate, parseDay, todayString } from "@/lib/dates";
 import { formatEuro, PAYMENT_METHODS, PAYMENT_REASONS } from "@/lib/format";
+import { requireAdmin } from "@/lib/auth";
 
 type Search = { da?: string; a?: string; corso?: string; causale?: string };
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const da = sp.da || `${todayString().slice(0, 7)}-01`;
   const a = sp.a || todayString();
@@ -88,9 +90,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                       {p.member.lastName} {p.member.firstName}
                     </Link>
                   </td>
-                  <td data-label="Importo" className="font-semibold">{formatEuro(p.amount)}</td>
+                  <td data-label="Importo" className="font-semibold">
+                    {formatEuro(p.amount)}
+                  </td>
                   <td data-label="Causale">{PAYMENT_REASONS[p.reason]}</td>
-                  <td data-label="Corso / periodo" className="text-slate-600">{[p.course?.name, p.period].filter(Boolean).join(" · ") || "—"}</td>
+                  <td data-label="Corso / periodo" className="text-slate-600">
+                    {[p.course?.name, p.period].filter(Boolean).join(" · ") || "—"}
+                  </td>
                   <td data-label="Metodo">{PAYMENT_METHODS[p.method]}</td>
                 </tr>
               ))}

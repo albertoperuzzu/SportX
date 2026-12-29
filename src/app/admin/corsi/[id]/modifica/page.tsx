@@ -18,8 +18,10 @@ import {
   updateCourse,
 } from "../../actions";
 import { CourseFields } from "../../CourseFields";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function EditCoursePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const course = await prisma.course.findUnique({
     where: { id },

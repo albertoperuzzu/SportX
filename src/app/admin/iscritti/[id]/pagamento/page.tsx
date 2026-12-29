@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { todayString } from "@/lib/dates";
 import { PAYMENT_METHODS, PAYMENT_REASONS } from "@/lib/format";
 import { addPayment } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function NewPaymentPage({
   params,
@@ -14,6 +15,7 @@ export default async function NewPaymentPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ corso?: string }>;
 }) {
+  await requireAdmin();
   const [{ id }, { corso }] = await Promise.all([params, searchParams]);
   const member = await prisma.member.findUnique({
     where: { id },

@@ -5,8 +5,10 @@ import { Field } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { CERTIFICATE_TYPES } from "@/lib/format";
 import { addCertificate } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function NewCertificatePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const member = await prisma.member.findUnique({ where: { id } });
   if (!member) notFound();

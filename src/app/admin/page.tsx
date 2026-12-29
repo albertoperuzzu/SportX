@@ -8,6 +8,7 @@ import { CONTACT_STATUS, formatEuro, PAYMENT_REASONS } from "@/lib/format";
 import { SubBadge } from "@/components/SubBadge";
 import { loadSubscriptionStatuses } from "@/lib/subscription-status";
 import { needsRenewal } from "@/lib/subscriptions";
+import { requireAdmin } from "@/lib/auth";
 
 const LIST_LIMIT = 8;
 
@@ -57,6 +58,7 @@ function MoreLink({ href, total }: { href: string; total: number }) {
 }
 
 export default async function AdminDashboard() {
+  await requireAdmin();
   const monthStart = parseDay(`${todayString().slice(0, 7)}-01`);
 
   const [activeEnrollments, contactCounts, activeMembers, activeCourses, incomplete, monthPayments, recentPayments, todayLessons] =

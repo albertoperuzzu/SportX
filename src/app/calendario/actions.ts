@@ -7,6 +7,12 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { optStr, str, type ActionState } from "@/lib/forms";
 
+/** Confronto di nomi senza maiuscole, accenti e spazi doppi ("D'Angelò " = "d'angelo"). */
+function sameName(a: string, b: string) {
+  const norm = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a) === norm(b);
+}
+
 /** Carica la lezione verificando che l'utente possa gestirla (admin o istruttore del corso). */
 async function loadLesson(user: User, lessonId: string) {
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, include: { course: true } });
@@ -18,8 +24,21 @@ async function loadLesson(user: User, lessonId: string) {
 export async function saveAttendance(_: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireUser();
   const lesson = await loadLesson(user, str(form, "lessonId"));
-  const memberIds = form.getAll("member").map(String);
-  const present = new Set(form.getAll("present").map(String));
+  // Solo persone di questo corso (iscritte, in qualunque stato) o già registrate su questa lezione: gli altri id vengono ignorati.
+  const allowed = await prisma.member.findMany({
+    where: {
+      id: { in: form.getAll("member").map(String) },
+      OR: [{ enrollments: { some: { courseId: lesson.courseId } } }, { attendances: { some: { lessonId: lesson.id } } }],
+    },
+    select: { id: true },
+  });
+  const memberIds = allowed.map((m) => m.id);
+  const present = new Set(
+    form
+      .getAll("present")
+      .map(String)
+      .filter((id) => memberIds.includes(id)),
+  );
 
   await prisma.$transaction(
     memberIds.map((memberId) =>
@@ -53,9 +72,12 @@ export async function quickAddPerson(_: ActionState, form: FormData): Promise<Ac
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const data = parsed.data;
 
-  // Se esiste già una persona con la stessa email o lo stesso telefono la riutilizziamo, per evitare doppioni.
+  // Se esiste già una persona con la stessa email o lo stesso telefono E lo stesso cognome la riutilizziamo, per evitare doppioni.
+  // Il cognome serve a non agganciare (e rivelare) la persona sbagliata per un numero scritto male o tirato a indovinare:
+  // senza corrispondenza si crea una persona nuova, che un admin potrà unire se serve.
   const match = [data.email && { email: data.email }, data.phone && { phone: data.phone }].filter(Boolean) as object[];
-  const existing = match.length ? await prisma.member.findFirst({ where: { OR: match } }) : null;
+  const candidates = match.length ? await prisma.member.findMany({ where: { OR: match }, orderBy: { createdAt: "asc" } }) : [];
+  const existing = candidates.find((m) => sameName(m.lastName, data.lastName)) ?? null;
   const member =
     existing ??
     (await prisma.member.create({
